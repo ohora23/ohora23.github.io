@@ -51,6 +51,8 @@
   .stack { display: grid; gap: 18px; }
   figure.wide video { aspect-ratio: auto; }
   td b { color: var(--accent); }
+  .how { display:flex; gap:10px; align-items:baseline; max-width:72ch; margin:-6px 0 16px; padding:9px 12px; border-left:3px solid var(--accent); background:var(--accent-bg); border-radius:0 8px 8px 0; font-size:.9rem; color:var(--text); }
+  .how b { flex:none; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
 </style>
 </head>
 <body>
@@ -63,6 +65,7 @@
   <section>
     <h2>Same planner, different walker</h2>
     <p class="sub">Terrain course with a staircase on the direct line to the goal. The planner here does not know about terrain, so it heads straight for the stairs. The blind walker falls; the perceptive policy climbs them.</p>
+    <p class="how"><b>How</b><span>The planner is the risk-aware MPPI from <a href="https://ohora23.github.io/risk-aware-g1-walking/">Risk-Aware G1 Walking</a> (3D risk map, per-time-step person cost); the terrain-aware rows add a traversability risk and a global cost-to-go. The walker is a PPO-trained policy that sees the ground through a height scan around its feet, ported from the GPU training simulator to CPU MuJoCo by matching its observations.</span></p>
     <div class="pair">
       <figure><video src="media/blind_fork_s0.webm" poster="media/blind_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Blind walker</b> · pretrained flat-ground policy</figcaption></figure>
       <figure><video src="media/port_fork_s0.webm" poster="media/port_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Perceptive policy</b> · same planner, same seed</figcaption></figure>
@@ -82,6 +85,7 @@
   <section>
     <h2>Block field</h2>
     <p class="sub">Raised blocks between start and goal. With the planner blind to terrain, the old walker succeeded on 14 of 20 seeds; the perceptive policy walks over the blocks on all 20.</p>
+    <p class="how"><b>How</b><span>The height scan shows the policy each block's edge and height before it steps, so it adjusts foot placement and step height itself instead of relying on the planner to route around the blocks.</span></p>
     <div class="pair">
       <figure><video src="media/blind_rough_s0.webm" poster="media/blind_rough_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Blind walker</b></figcaption></figure>
       <figure><video src="media/port_rough_s0.webm" poster="media/port_rough_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Perceptive policy</b></figcaption></figure>
@@ -91,15 +95,18 @@
   <section>
     <h2>The latest policy on its own</h2>
     <p class="sub">Below, the latest version in the training simulator, at a commanded speed and without the planner, each rollout seen from several cameras at once.</p>
+    <p class="how"><b>How</b><span>PPO with 2,048 parallel environments in mjlab and a terrain curriculum (flat ground, rough patches, pyramid stairs up and down); left-right symmetry from mirror augmentation and a mirror loss; trained in stages, each version a fine-tune of the previous one.</span></p>
 
     <h3>Stairs, with the feet up close</h3>
     <p class="sub">8 cm steps at 0.6 m/s. The close-up follows the feet from the side, so you can see where each foot lands on the tread.</p>
+    <p class="how"><b>How</b><span>A fine height patch (2 cm cells) under and ahead of each foot as an extra input, and foothold shaping during training: land the whole foot inside the tread, clear the step edge with the heel on the way down, and set the foot down softly.</span></p>
     <div class="stack">
       <figure class="wide"><video src="media/latest_stairs_up.webm" poster="media/latest_stairs_up.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs up</b></figcaption></figure>
       <figure class="wide"><video src="media/latest_stairs_down.webm" poster="media/latest_stairs_down.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs down</b></figcaption></figure>
     </div>
 
     <h3>Turning on the spot and walking speeds</h3>
+    <p class="how"><b>How</b><span>A learned gait clock: besides joint targets, the policy outputs its own step frequency, and speed-dependent cadence preferences shape that choice; yaw-rate commands are learned as stepping turns.</span></p>
     <div class="stack">
       <figure class="wide"><video src="media/latest_turn.webm" poster="media/latest_turn.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Turning on the spot</b> · +0.5 rad/s command</figcaption></figure>
       <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · the policy chooses longer and quicker steps as it speeds up: 0.21 → 0.32 → 0.43 m, 2.2 → 2.5 → 2.8 steps/s</figcaption></figure>
@@ -107,6 +114,7 @@
 
     <h3>A steady head for the camera</h3>
     <p class="sub">The same 1.2 m/s walk through a camera fixed to the pelvis and one fixed to the head, with a fixed cross on screen and a floor grid drawn only for reference. The trunk is held level while the hips swing, so the head camera's view barely tilts.</p>
+    <p class="how"><b>How</b><span>Posture shaping toward human walking keeps the trunk level while the pelvis and arms move as in human gait, so the head stays steady without a separate stabilizer.</span></p>
     <figure class="wide"><video src="media/latest_head.webm" poster="media/latest_head.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Pelvis camera vs head camera</b></figcaption></figure>
     <div class="scroll"><table>
       <thead><tr><th>Flat walking</th><th>Camera</th><th>Roll rate</th><th>Pitch rate</th><th>All axes</th></tr></thead>
