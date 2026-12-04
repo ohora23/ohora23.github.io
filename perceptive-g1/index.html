@@ -47,6 +47,10 @@
   .stat span { color: var(--dim); font-size: .85rem; }
   .note { color: var(--dim); font-size: .88rem; border-top: 1px dashed var(--border); padding-top: 16px; margin-top: 48px; }
   .scroll { overflow-x: auto; }
+  h3 { font-size: 1.05rem; margin: 28px 0 6px; }
+  .stack { display: grid; gap: 18px; }
+  figure.wide video { aspect-ratio: auto; }
+  td b { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -86,16 +90,39 @@
 
   <section>
     <h2>The latest policy on its own</h2>
-    <p class="sub">The policy keeps being refined for a human-like gait and harder ground. Recordings of the latest version in the training simulator, at a commanded speed and without the planner.</p>
-    <div class="pair">
-      <figure class="sq"><video src="media/latest_stairs_up.webm" poster="media/latest_stairs_up.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>8 cm stairs up</b> · 0.6 m/s command</figcaption></figure>
-      <figure class="sq"><video src="media/latest_flat_1.2.webm" muted playsinline controls preload="metadata"></video><figcaption><b>Flat ground</b> · 1.2 m/s command</figcaption></figure>
+    <p class="sub">The policy keeps being refined for a human-like gait and harder ground. Below, the latest version in the training simulator, at a commanded speed and without the planner, each rollout seen from several cameras at once.</p>
+
+    <h3>Stairs, with the feet up close</h3>
+    <p class="sub">8 cm steps at 0.6 m/s. The close-up follows the feet from the side, so you can see where each foot lands on the tread.</p>
+    <div class="stack">
+      <figure class="wide"><video src="media/latest_stairs_up.webm" poster="media/latest_stairs_up.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs up</b> · 0.02 stumbles per step over five measured runs</figcaption></figure>
+      <figure class="wide"><video src="media/latest_stairs_down.webm" poster="media/latest_stairs_down.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs down</b> · a clean run; this version still falls in 2 of 5 measured descents, which the next versions work on</figcaption></figure>
     </div>
+
+    <h3>Turning on the spot and walking speeds</h3>
+    <div class="stack">
+      <figure class="wide"><video src="media/latest_turn.webm" poster="media/latest_turn.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Turning on the spot</b> · +0.5 rad/s command</figcaption></figure>
+      <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · the policy chooses longer and quicker steps as it speeds up: 0.21 → 0.32 → 0.43 m, 2.2 → 2.5 → 2.8 steps/s</figcaption></figure>
+    </div>
+
+    <h3>A steady head for the camera</h3>
+    <p class="sub">The same 1.2 m/s walk through a camera fixed to the pelvis and one fixed to the head, with a fixed cross on screen and a floor grid drawn only for reference. The trunk is held level while the hips swing, so the head camera's view barely tilts.</p>
+    <figure class="wide"><video src="media/latest_head.webm" poster="media/latest_head.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Pelvis camera vs head camera</b></figcaption></figure>
+    <div class="scroll"><table>
+      <thead><tr><th>Flat walking</th><th>Camera</th><th>Roll rate</th><th>Pitch rate</th><th>All axes</th></tr></thead>
+      <tbody>
+        <tr><td>0.5 m/s</td><td>pelvis / head</td><td>17 / <b>5</b> °/s</td><td>36 / <b>8</b> °/s</td><td>43 / <b>22</b> °/s</td></tr>
+        <tr><td>0.8 m/s</td><td>pelvis / head</td><td>17 / <b>7</b> °/s</td><td>58 / <b>9</b> °/s</td><td>63 / <b>24</b> °/s</td></tr>
+        <tr><td>1.2 m/s</td><td>pelvis / head</td><td>19 / <b>9</b> °/s</td><td>80 / <b>10</b> °/s</td><td>84 / <b>27</b> °/s</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub" style="margin-top:10px;font-size:.88rem">RMS angular rate of each camera over 6.5 s of walking. Most of the head's remaining motion is a slow yaw swing (about 20 °/s); the head also moves 2–4 cm side to side. On stairs the advantage disappears: the trunk turns more there (all axes 40 °/s head vs 30 °/s pelvis).</p>
+
     <div class="stats">
       <div class="stat"><b>0.45 / 0.78 / 1.21</b><span>m/s walked at 0.5 / 0.8 / 1.2 m/s commands</span></div>
       <div class="stat"><b>±0.5 rad/s</b><span>turning on the spot at the commanded rate</span></div>
       <div class="stat"><b>17–19°</b><span>stance-knee bend, close to human walking</span></div>
-      <div class="stat"><b>2–4 cm</b><span>side-to-side head sway, steady for a head camera</span></div>
+      <div class="stat"><b>8×</b><span>less camera pitch on the head than on the pelvis at 1.2 m/s</span></div>
     </div>
   </section>
 
