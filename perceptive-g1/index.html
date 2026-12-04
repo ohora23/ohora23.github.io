@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terrain-Perceiving G1 Walking · Latest results</title>
+<meta name="description" content="Results of a terrain-perceiving RL walking policy for the Unitree G1, under a risk-aware MPPI planner. Implementation private.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff; --bg-alt: #f5f7fb; --card: #ffffff; --text: #141922; --dim: #5a6372;
+    --border: #e4e8ef; --accent: #2563eb; --accent2: #7c3aed; --accent-bg: #eef3ff;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e131b; --bg-alt: #131a25; --card: #151c28; --text: #e8edf5; --dim: #9aa4b5;
+      --border: #242d3b; --accent: #6aa6ff; --accent2: #a78bfa; --accent-bg: #172440; --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 24px 72px; }
+  .back { font-size: .88rem; font-weight: 600; }
+  .pill { display: inline-block; font-size: .72rem; font-weight: 600; color: var(--accent2); background: color-mix(in srgb, var(--accent2) 12%, transparent); border-radius: 100px; padding: 2px 9px; }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; margin: 14px 0 12px; }
+  h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.4rem; margin: 0 0 6px; }
+  .lead { color: var(--dim); max-width: 72ch; margin: 0; font-size: 1.02rem; }
+  section { margin-top: 48px; }
+  .sub { color: var(--dim); margin: 0 0 16px; max-width: 72ch; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  figure video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; object-fit: contain; }
+  figure.sq video { aspect-ratio: 4 / 3; }
+  figcaption { padding: 12px 16px 14px; font-size: .9rem; color: var(--dim); }
+  figcaption b { color: var(--text); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; font-variant-numeric: tabular-nums; margin-top: 18px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { color: var(--dim); font-weight: 600; font-size: .82rem; letter-spacing: .02em; }
+  td.good { color: var(--accent); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 18px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .stat b { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 1.55rem; color: var(--accent); line-height: 1.2; }
+  .stat span { color: var(--dim); font-size: .85rem; }
+  .note { color: var(--dim); font-size: .88rem; border-top: 1px dashed var(--border); padding-top: 16px; margin-top: 48px; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../#projects">← Back to projects</a>
+  <div style="margin-top:22px"><span class="pill">Latest · Private</span></div>
+  <h1>A terrain-perceiving walking policy under a risk-aware planner</h1>
+  <p class="lead">The <a href="https://ohora23.github.io/risk-aware-g1-walking/">Risk-Aware G1 Walking</a> planner originally drove a pretrained, flat-ground policy that could not see the ground. This page shows its replacement: an RL policy for the 29-DoF Unitree G1, trained in mjlab with 2,048 parallel environments, that reads height scans around its feet and picks its own step frequency. Results only; the implementation is private.</p>
+
+  <section>
+    <h2>Same planner, different walker</h2>
+    <p class="sub">Terrain course with a staircase on the direct line to the goal. The planner here does not know about terrain, so it heads straight for the stairs. The blind walker falls; the perceptive policy climbs them.</p>
+    <div class="pair">
+      <figure><video src="media/blind_fork_s0.webm" poster="media/blind_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Blind walker</b> · pretrained flat-ground policy</figcaption></figure>
+      <figure><video src="media/port_fork_s0.webm" poster="media/port_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Perceptive policy</b> · same planner, same seed</figcaption></figure>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Course</th><th>Planner</th><th>Blind walker</th><th>Perceptive policy</th></tr></thead>
+      <tbody>
+        <tr><td>Stairs and ramp</td><td>blind to terrain</td><td>0/20 (all fell)</td><td class="good">20/20</td></tr>
+        <tr><td>Stairs and ramp</td><td>terrain-aware</td><td>20/20</td><td class="good">20/20</td></tr>
+        <tr><td>Block field</td><td>blind to terrain</td><td>14/20</td><td class="good">20/20</td></tr>
+        <tr><td>Block field</td><td>terrain-aware</td><td>20/20</td><td class="good">20/20</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub" style="margin-top:10px;font-size:.88rem">Success over 20 seeds per row, fixed parameters; with the perceptive policy no run fell or touched a wall. The policy runs in CPU MuJoCo, ported from training with observations matching to 1e-7.</p>
+  </section>
+
+  <section>
+    <h2>Block field</h2>
+    <p class="sub">Raised blocks between start and goal. With the planner blind to terrain, the old walker succeeded on 14 of 20 seeds; the perceptive policy walks over the blocks on all 20.</p>
+    <div class="pair">
+      <figure><video src="media/blind_rough_s0.webm" poster="media/blind_rough_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Blind walker</b></figcaption></figure>
+      <figure><video src="media/port_rough_s0.webm" poster="media/port_rough_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Perceptive policy</b></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>The latest policy on its own</h2>
+    <p class="sub">The policy keeps being refined for a human-like gait and harder ground. Recordings of the latest version in the training simulator, at a commanded speed and without the planner.</p>
+    <div class="pair">
+      <figure class="sq"><video src="media/latest_stairs_up.webm" poster="media/latest_stairs_up.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>8 cm stairs up</b> · 0.6 m/s command</figcaption></figure>
+      <figure class="sq"><video src="media/latest_flat_1.2.webm" muted playsinline controls preload="metadata"></video><figcaption><b>Flat ground</b> · 1.2 m/s command</figcaption></figure>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>0.45 / 0.78 / 1.21</b><span>m/s walked at 0.5 / 0.8 / 1.2 m/s commands</span></div>
+      <div class="stat"><b>±0.5 rad/s</b><span>turning on the spot at the commanded rate</span></div>
+      <div class="stat"><b>17–19°</b><span>stance-knee bend, close to human walking</span></div>
+      <div class="stat"><b>2–4 cm</b><span>side-to-side head sway, steady for a head camera</span></div>
+    </div>
+  </section>
+
+  <p class="note">All results are in simulation (MuJoCo). The training code, reward design and models are private and not on GitHub; please contact the author to discuss them. The planner and the original evaluation are open source in <a href="https://github.com/ohora23/risk-aware-g1-walking">risk-aware-g1-walking</a>.</p>
+</main>
+</body>
+</html>
