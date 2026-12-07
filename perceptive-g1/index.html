@@ -109,11 +109,6 @@
       <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · the policy chooses longer and quicker steps as it speeds up: 0.22 → 0.34 → 0.44 m, 1.8 → 2.3 → 2.8 steps/s</figcaption></figure>
     </div>
 
-    <h3>Changing speed, direction and step frequency on the fly</h3>
-    <p class="sub">One continuous walk on flat ground (CPU MuJoCo port): the speed and turn command change every 3 s, and the gait clock is set from outside to a new step frequency each time. In the last 9 s the speed stays at 0.8 m/s and only the step frequency changes, 1.8 → 2.6 → 2.0 steps/s; the policy keeps the speed (0.74 / 0.78 / 0.81 m/s) by changing its step length.</p>
-    <p class="how"><b>How</b><span>The step frequency is normally the policy's own output; its gait clock is also an input, so overriding the clock frequency changes the rhythm and the policy adapts its steps to it.</span></p>
-    <figure class="wide"><video src="media/vary_force.webm" poster="media/vary_force.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Speed 0.3–1.2 m/s, turns ±0.4–0.5 rad/s, step frequency 1.8–2.8 steps/s</b> · command and measured values on screen</figcaption></figure>
-
     <h3>A steady head for the camera</h3>
     <p class="sub">The same 1.2 m/s walk through a camera fixed to the pelvis and one fixed to the head, with a fixed cross on screen and a floor grid drawn only for reference. The trunk is held level while the hips swing, so the head camera's view barely tilts.</p>
     <p class="how"><b>How</b><span>Posture shaping toward human walking keeps the trunk level while the pelvis and arms move as in human gait, so the head stays steady without a separate stabilizer.</span></p>
