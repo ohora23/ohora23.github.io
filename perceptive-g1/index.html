@@ -99,7 +99,7 @@
 
     <h3>Stairs, with the feet up close</h3>
     <p class="sub">8 cm steps at 0.6 m/s. The close-up follows the feet from the side, so you can see where each foot lands on the tread.</p>
-    <p class="how"><b>How</b><span>A fine height patch (2 cm cells) under and ahead of each foot as an extra input, and foothold shaping during training: land the whole foot inside the tread, clear the step edge with the heel on the way down, and set the foot down softly.</span></p>
+    <p class="how"><b>How</b><span>A fine height patch (2 cm cells) under and ahead of each foot as an extra input, and foothold shaping during training: land the whole foot inside the tread, clear the step edge with the heel on the way down, and set the foot down softly. The policy also senses its own soles (where each sole will meet the ground and where it already touches) and sets its own knee and ankle stiffness.</span></p>
     <div class="stack">
       <figure class="wide"><video src="media/latest_stairs_up.webm" poster="media/latest_stairs_up.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs up</b></figcaption></figure>
       <figure class="wide"><video src="media/latest_stairs_down.webm" poster="media/latest_stairs_down.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs down</b></figcaption></figure>
@@ -109,7 +109,7 @@
     <p class="how"><b>How</b><span>A learned gait clock: besides joint targets, the policy outputs its own step frequency, and speed-dependent cadence preferences shape that choice; yaw-rate commands are learned as stepping turns.</span></p>
     <div class="stack">
       <figure class="wide"><video src="media/latest_turn.webm" poster="media/latest_turn.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Turning on the spot</b> · +0.5 rad/s command</figcaption></figure>
-      <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · the policy chooses longer and quicker steps as it speeds up: 0.21 → 0.32 → 0.43 m, 2.2 → 2.5 → 2.8 steps/s</figcaption></figure>
+      <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · the policy chooses longer and quicker steps as it speeds up: 0.22 → 0.34 → 0.44 m, 1.8 → 2.3 → 2.8 steps/s</figcaption></figure>
     </div>
 
     <h3>A steady head for the camera</h3>
@@ -119,18 +119,18 @@
     <div class="scroll"><table>
       <thead><tr><th>Flat walking</th><th>Camera</th><th>Roll rate</th><th>Pitch rate</th><th>All axes</th></tr></thead>
       <tbody>
-        <tr><td>0.5 m/s</td><td>pelvis / head</td><td>17 / <b>5</b> °/s</td><td>36 / <b>8</b> °/s</td><td>43 / <b>22</b> °/s</td></tr>
-        <tr><td>0.8 m/s</td><td>pelvis / head</td><td>17 / <b>7</b> °/s</td><td>58 / <b>9</b> °/s</td><td>63 / <b>24</b> °/s</td></tr>
-        <tr><td>1.2 m/s</td><td>pelvis / head</td><td>19 / <b>9</b> °/s</td><td>80 / <b>10</b> °/s</td><td>84 / <b>27</b> °/s</td></tr>
+        <tr><td>0.5 m/s</td><td>pelvis / head</td><td>12 / <b>4</b> °/s</td><td>14 / <b>7</b> °/s</td><td>23 / <b>11</b> °/s</td></tr>
+        <tr><td>0.8 m/s</td><td>pelvis / head</td><td>21 / <b>5</b> °/s</td><td>27 / <b>10</b> °/s</td><td>36 / <b>15</b> °/s</td></tr>
+        <tr><td>1.2 m/s</td><td>pelvis / head</td><td>27 / <b>8</b> °/s</td><td>36 / <b>13</b> °/s</td><td>47 / <b>22</b> °/s</td></tr>
       </tbody>
     </table></div>
-    <p class="sub" style="margin-top:10px;font-size:.88rem">RMS angular rate of each camera over 6.5 s of walking. Most of the head's remaining motion is a slow yaw swing (about 20 °/s); the head also moves 2–4 cm side to side.</p>
+    <p class="sub" style="margin-top:10px;font-size:.88rem">RMS angular rate of each camera over 6.5 s of walking. Most of the head's remaining motion is a slow yaw swing (8–16 °/s).</p>
 
     <div class="stats">
-      <div class="stat"><b>0.45 / 0.78 / 1.21</b><span>m/s walked at 0.5 / 0.8 / 1.2 m/s commands</span></div>
-      <div class="stat"><b>±0.5 rad/s</b><span>turning on the spot at the commanded rate</span></div>
-      <div class="stat"><b>17–19°</b><span>stance-knee bend, close to human walking</span></div>
-      <div class="stat"><b>8×</b><span>less camera pitch on the head than on the pelvis at 1.2 m/s</span></div>
+      <div class="stat"><b>0.45 / 0.79 / 1.24</b><span>m/s walked at 0.5 / 0.8 / 1.2 m/s commands</span></div>
+      <div class="stat"><b>+0.48 / −0.53 rad/s</b><span>turning on the spot at ±0.5 rad/s commands</span></div>
+      <div class="stat"><b>20–25°</b><span>stance-knee bend from 1.2 down to 0.5 m/s</span></div>
+      <div class="stat"><b>3×</b><span>less camera pitch on the head than on the pelvis at 1.2 m/s</span></div>
     </div>
   </section>
 
