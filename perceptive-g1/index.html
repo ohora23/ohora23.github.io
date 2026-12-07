@@ -63,32 +63,32 @@
   <p class="lead">The <a href="https://ohora23.github.io/risk-aware-g1-walking/">Risk-Aware G1 Walking</a> planner originally drove a pretrained, flat-ground policy that could not see the ground. This page shows its replacement: an RL policy for the 29-DoF Unitree G1, trained in mjlab with 2,048 parallel environments, that reads height scans around its feet and picks its own step frequency. Results only; the implementation is private.</p>
 
   <section>
-    <h2>Same planner, different walker</h2>
-    <p class="sub">Terrain course with a staircase on the direct line to the goal. The planner here does not know about terrain, so it heads straight for the stairs. The blind walker falls; the perceptive policy climbs them.</p>
+    <h2>Same planner, same policy: terrain hidden or seen</h2>
+    <p class="sub">Terrain course with a staircase on the direct line to the goal. The planner here does not know about terrain, so it heads straight for the stairs. With the terrain hidden from its inputs the policy falls on them; with it visible, it climbs them.</p>
     <p class="how"><b>How</b><span>The planner is the risk-aware MPPI from <a href="https://ohora23.github.io/risk-aware-g1-walking/">Risk-Aware G1 Walking</a> (3D risk map, per-time-step person cost); the terrain-aware rows add a traversability risk and a global cost-to-go. The walker is a PPO-trained policy that sees the ground through a height scan around its feet, ported from the GPU training simulator to CPU MuJoCo by matching its observations.</span></p>
     <div class="pair">
-      <figure><video src="media/blind_fork_s0.webm" poster="media/blind_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Blind walker</b> · pretrained flat-ground policy</figcaption></figure>
-      <figure><video src="media/port_fork_s0.webm" poster="media/port_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Perceptive policy</b> · same planner, same seed</figcaption></figure>
+      <figure><video src="media/blind33_fork_s0.webm" poster="media/blind33_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain hidden</b> · every terrain input reads flat ground</figcaption></figure>
+      <figure><video src="media/port_fork_s0.webm" poster="media/port_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain seen</b> · same policy, planner and seed</figcaption></figure>
     </div>
     <div class="scroll"><table>
-      <thead><tr><th>Course</th><th>Planner</th><th>Blind walker</th><th>Perceptive policy</th></tr></thead>
+      <thead><tr><th>Course</th><th>Planner</th><th>Terrain hidden</th><th>Terrain seen</th></tr></thead>
       <tbody>
         <tr><td>Stairs and ramp</td><td>blind to terrain</td><td>0/20 (all fell)</td><td class="good">20/20</td></tr>
         <tr><td>Stairs and ramp</td><td>terrain-aware</td><td>20/20</td><td class="good">20/20</td></tr>
-        <tr><td>Block field</td><td>blind to terrain</td><td>14/20</td><td class="good">20/20</td></tr>
+        <tr><td>Block field</td><td>blind to terrain</td><td>18/20 (2 fell)</td><td class="good">20/20</td></tr>
         <tr><td>Block field</td><td>terrain-aware</td><td>20/20</td><td class="good">20/20</td></tr>
       </tbody>
     </table></div>
-    <p class="sub" style="margin-top:10px;font-size:.88rem">Success over 20 seeds per row, fixed parameters; with the perceptive policy no run fell or touched a wall. The policy runs in CPU MuJoCo, ported from training with observations matching to 1e-7.</p>
+    <p class="sub" style="margin-top:10px;font-size:.88rem">Success over 20 seeds per row, fixed parameters; with the terrain seen no run fell or touched a wall. Both columns are the same policy: terrain hidden replaces every input that reads the ground (height scan, foot patch, sole rays) with a flat floor at the lower foot's height, an input it never had in training. The policy runs in CPU MuJoCo, ported from training with observations matching to 1e-7. The pretrained flat-ground walker the planner first drove scored 0/20 and 14/20 on the blind-planner rows.</p>
   </section>
 
   <section>
     <h2>Block field</h2>
-    <p class="sub">Raised blocks between start and goal. With the planner blind to terrain, the old walker succeeded on 14 of 20 seeds; the perceptive policy walks over the blocks on all 20.</p>
+    <p class="sub">Raised blocks between start and goal, planner blind to terrain. With the terrain hidden the policy still got through on 18 of 20 seeds; seed 17 below is one of the two falls, where it trips on a block edge. With the terrain seen it crosses on all 20.</p>
     <p class="how"><b>How</b><span>The height scan shows the policy each block's edge and height before it steps, so it adjusts foot placement and step height itself instead of relying on the planner to route around the blocks.</span></p>
     <div class="pair">
-      <figure><video src="media/blind_rough_s0.webm" poster="media/blind_rough_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Blind walker</b></figcaption></figure>
-      <figure><video src="media/port_rough_s0.webm" poster="media/port_rough_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Perceptive policy</b></figcaption></figure>
+      <figure><video src="media/blind33_rough_s17.webm" poster="media/blind33_rough_s17.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain hidden</b> · seed 17</figcaption></figure>
+      <figure><video src="media/port_rough_s17.webm" poster="media/port_rough_s17.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain seen</b> · seed 17</figcaption></figure>
     </div>
   </section>
 
@@ -97,20 +97,22 @@
     <p class="sub">Below, the latest version in the training simulator, at a commanded speed and without the planner, each rollout seen from several cameras at once.</p>
     <p class="how"><b>How</b><span>PPO with 2,048 parallel environments in mjlab and a terrain curriculum (flat ground, rough patches, pyramid stairs up and down); left-right symmetry from mirror augmentation and a mirror loss; trained in stages, each version a fine-tune of the previous one.</span></p>
 
-    <h3>Stairs, with the feet up close</h3>
-    <p class="sub">8 cm steps at 0.6 m/s. The close-up follows the feet from the side, so you can see where each foot lands on the tread.</p>
+    <h3>Down into a trench and back up</h3>
+    <p class="sub">A 1 m wide runway over a pit: 12 steps of 14 cm down, a bottom landing, 12 steps up, at 0.5 m/s with the heading held on the stair axis.</p>
     <p class="how"><b>How</b><span>A fine height patch (2 cm cells) under and ahead of each foot as an extra input, and foothold shaping during training: land the whole foot inside the tread, clear the step edge with the heel on the way down, and set the foot down softly. The policy also senses its own soles (where each sole will meet the ground and where it already touches) and sets its own knee and ankle stiffness.</span></p>
-    <div class="stack">
-      <figure class="wide"><video src="media/latest_stairs_up.webm" poster="media/latest_stairs_up.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs up</b></figcaption></figure>
-      <figure class="wide"><video src="media/latest_stairs_down.webm" poster="media/latest_stairs_down.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Stairs down</b></figcaption></figure>
-    </div>
+    <figure class="wide"><video src="media/latest_trench.webm" poster="media/latest_trench.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Trench</b> · chase view and side view of the same run</figcaption></figure>
 
     <h3>Turning on the spot and walking speeds</h3>
     <p class="how"><b>How</b><span>A learned gait clock: besides joint targets, the policy outputs its own step frequency, and speed-dependent cadence preferences shape that choice; yaw-rate commands are learned as stepping turns.</span></p>
     <div class="stack">
-      <figure class="wide"><video src="media/latest_turn.webm" poster="media/latest_turn.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Turning on the spot</b> · +0.5 rad/s command</figcaption></figure>
+      <figure class="wide sq" style="max-width:560px"><video src="media/latest_turn.webm" poster="media/latest_turn.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Turning on the spot</b> · +0.5 rad/s command</figcaption></figure>
       <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · the policy chooses longer and quicker steps as it speeds up: 0.22 → 0.34 → 0.44 m, 1.8 → 2.3 → 2.8 steps/s</figcaption></figure>
     </div>
+
+    <h3>Changing speed, direction and step frequency on the fly</h3>
+    <p class="sub">One continuous walk on flat ground (CPU MuJoCo port): the speed and turn command change every 3 s, and the gait clock is set from outside to a new step frequency each time. In the last 9 s the speed stays at 0.8 m/s and only the step frequency changes, 1.8 → 2.6 → 2.0 steps/s; the policy keeps the speed (0.74 / 0.78 / 0.81 m/s) by changing its step length.</p>
+    <p class="how"><b>How</b><span>The step frequency is normally the policy's own output; its gait clock is also an input, so overriding the clock frequency changes the rhythm and the policy adapts its steps to it.</span></p>
+    <figure class="wide"><video src="media/vary_force.webm" poster="media/vary_force.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Speed 0.3–1.2 m/s, turns ±0.4–0.5 rad/s, step frequency 1.8–2.8 steps/s</b> · command and measured values on screen</figcaption></figure>
 
     <h3>A steady head for the camera</h3>
     <p class="sub">The same 1.2 m/s walk through a camera fixed to the pelvis and one fixed to the head, with a fixed cross on screen and a floor grid drawn only for reference. The trunk is held level while the hips swing, so the head camera's view barely tilts.</p>
