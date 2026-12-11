@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terrain-Perceiving G1 Walking · Latest results</title>
-<meta name="description" content="Results of a terrain-perceiving RL walking policy for the Unitree G1, under a risk-aware MPPI planner. Implementation private.">
+<meta name="description" content="Results of a terrain-perceiving RL walking policy for the Unitree G1, under a risk-aware planner. Implementation private.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -60,12 +60,11 @@
   <a class="back" href="../#projects">← Back to projects</a>
   <div style="margin-top:22px"><span class="pill">Latest · Private</span></div>
   <h1>A terrain-perceiving walking policy under a risk-aware planner</h1>
-  <p class="lead">The <a href="https://ohora23.github.io/risk-aware-g1-walking/">Risk-Aware G1 Walking</a> planner originally drove a pretrained, flat-ground policy that could not see the ground. This page shows its replacement: an RL policy for the 29-DoF Unitree G1, trained in mjlab with 2,048 parallel environments, that reads height scans around its feet and picks its own step frequency. Results only; the implementation is private.</p>
+  <p class="lead">The <a href="https://ohora23.github.io/risk-aware-g1-walking/">Risk-Aware G1 Walking</a> planner originally drove a pretrained, flat-ground policy that could not see the ground. This page shows its replacement: an RL policy for the 29-DoF Unitree G1, trained with an approach that extends PPO, that reads the terrain around its feet. Results only; the implementation is private.</p>
 
   <section>
     <h2>Same planner, same policy: terrain hidden or seen</h2>
     <p class="sub">Terrain course with a staircase on the direct line to the goal. The planner here does not know about terrain, so it heads straight for the stairs. With the terrain hidden from its inputs the policy falls on them; with it visible, it climbs them.</p>
-    <p class="how"><b>How</b><span>The planner is the risk-aware MPPI from <a href="https://ohora23.github.io/risk-aware-g1-walking/">Risk-Aware G1 Walking</a> (3D risk map, per-time-step person cost); the terrain-aware rows add a traversability risk and a global cost-to-go. The walker is a PPO-trained policy that sees the ground through a height scan around its feet, ported from the GPU training simulator to CPU MuJoCo by matching its observations.</span></p>
     <div class="pair">
       <figure><video src="media/blind33_fork_s0.webm" poster="media/blind33_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain hidden</b> · every terrain input reads flat ground</figcaption></figure>
       <figure><video src="media/port_fork_s0.webm" poster="media/port_fork_s0.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain seen</b> · same policy, planner and seed</figcaption></figure>
@@ -79,13 +78,12 @@
         <tr><td>Block field</td><td>terrain-aware</td><td>20/20</td><td class="good">20/20</td></tr>
       </tbody>
     </table></div>
-    <p class="sub" style="margin-top:10px;font-size:.88rem">Success over 20 seeds per row, fixed parameters; with the terrain seen no run fell or touched a wall. Both columns are the same policy: terrain hidden replaces every input that reads the ground (height scan, foot patch, sole rays) with a flat floor at the lower foot's height, an input it never had in training. The policy runs in CPU MuJoCo, ported from training with observations matching to 1e-7. The pretrained flat-ground walker the planner first drove scored 0/20 and 14/20 on the blind-planner rows.</p>
+    <p class="sub" style="margin-top:10px;font-size:.88rem">Success over 20 seeds per row, fixed parameters; with the terrain seen no run fell or touched a wall. Both columns are the same policy: terrain hidden feeds it flat ground in place of every input that reads the terrain, an input it never had in training. The pretrained flat-ground walker the planner first drove scored 0/20 and 14/20 on the blind-planner rows.</p>
   </section>
 
   <section>
     <h2>Block field</h2>
     <p class="sub">Raised blocks between start and goal, planner blind to terrain. With the terrain hidden the policy still got through on 18 of 20 seeds; seed 17 below is one of the two falls, where it trips on a block edge. With the terrain seen it crosses on all 20.</p>
-    <p class="how"><b>How</b><span>The height scan shows the policy each block's edge and height before it steps, so it adjusts foot placement and step height itself instead of relying on the planner to route around the blocks.</span></p>
     <div class="pair">
       <figure><video src="media/blind33_rough_s17.webm" poster="media/blind33_rough_s17.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain hidden</b> · seed 17</figcaption></figure>
       <figure><video src="media/port_rough_s17.webm" poster="media/port_rough_s17.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Terrain seen</b> · seed 17</figcaption></figure>
@@ -95,43 +93,46 @@
   <section>
     <h2>The latest policy on its own</h2>
     <p class="sub">Below, the latest version in the training simulator, at a commanded speed and without the planner, each rollout seen from several cameras at once.</p>
-    <p class="how"><b>How</b><span>PPO with 2,048 parallel environments in mjlab and a terrain curriculum (flat ground, rough patches, pyramid stairs up and down); left-right symmetry from mirror augmentation and a mirror loss; trained in stages, each version a fine-tune of the previous one.</span></p>
 
-    <h3>Down into a trench and back up</h3>
-    <p class="sub">A 1 m wide runway over a pit: 12 steps of 14 cm down, a bottom landing, 12 steps up, at 0.5 m/s with the heading held on the stair axis.</p>
-    <p class="how"><b>How</b><span>A fine height patch (2 cm cells) under and ahead of each foot as an extra input, and foothold shaping during training: land the whole foot inside the tread, clear the step edge with the heel on the way down, and set the foot down softly. The policy also senses its own soles (where each sole will meet the ground and where it already touches) and sets its own knee and ankle stiffness.</span></p>
-    <figure class="wide"><video src="media/latest_trench.webm" poster="media/latest_trench.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Trench</b> · chase view and side view of the same run</figcaption></figure>
+    <h3>Stair bridge and trench</h3>
+    <p class="sub">A 1 m wide runway over a pit with 12 steps of 14 cm each way, at 0.5 m/s: up and over a bridge, and down into a trench and back up. In 10 runs of each, no falls.</p>
+    <div class="stack">
+      <figure class="wide"><video src="media/latest_bridge.webm" poster="media/latest_bridge.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Bridge</b> · chase view and side view of the same run</figcaption></figure>
+      <figure class="wide"><video src="media/latest_trench.webm" poster="media/latest_trench.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Trench</b> · chase view and side view of the same run</figcaption></figure>
+    </div>
 
     <h3>Turning on the spot and walking speeds</h3>
-    <p class="how"><b>How</b><span>A learned gait clock: besides joint targets, the policy outputs its own step frequency, and speed-dependent cadence preferences shape that choice; yaw-rate commands are learned as stepping turns.</span></p>
     <div class="stack">
       <figure class="wide sq" style="max-width:560px"><video src="media/latest_turn.webm" poster="media/latest_turn.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Turning on the spot</b> · +0.5 rad/s command</figcaption></figure>
-      <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · the policy chooses longer and quicker steps as it speeds up: 0.22 → 0.34 → 0.44 m, 1.8 → 2.3 → 2.8 steps/s</figcaption></figure>
+      <figure class="wide"><video src="media/latest_speeds.webm" poster="media/latest_speeds.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>0.5 / 0.8 / 1.2 m/s</b> · steps get longer and quicker as it speeds up: 0.21 → 0.31 → 0.42 m, 2.0 → 2.5 → 2.8 steps/s</figcaption></figure>
     </div>
+
+    <h3>Speed, direction and rhythm changing in one walk</h3>
+    <p class="sub">One continuous 32 s walk on flat ground: every 4 s the speed (0.4–1.3 m/s), the turn rate (up to ±0.5 rad/s, including turning on the spot) and the stepping rhythm change, from 1.5 to 3.0 steps per second with steps of 0.19–0.44 m. No falls.</p>
+    <figure class="wide" style="max-width:768px"><video src="media/latest_vary.webm" poster="media/latest_vary.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Changing walk</b> · command and measured values on screen</figcaption></figure>
 
     <h3>A steady head for the camera</h3>
     <p class="sub">The same 1.2 m/s walk through a camera fixed to the pelvis and one fixed to the head, with a fixed cross on screen and a floor grid drawn only for reference. The trunk is held level while the hips swing, so the head camera's view barely tilts.</p>
-    <p class="how"><b>How</b><span>Posture shaping toward human walking keeps the trunk level while the pelvis and arms move as in human gait, so the head stays steady without a separate stabilizer.</span></p>
     <figure class="wide"><video src="media/latest_head.webm" poster="media/latest_head.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Pelvis camera vs head camera</b></figcaption></figure>
     <div class="scroll"><table>
       <thead><tr><th>Flat walking</th><th>Camera</th><th>Roll rate</th><th>Pitch rate</th><th>All axes</th></tr></thead>
       <tbody>
-        <tr><td>0.5 m/s</td><td>pelvis / head</td><td>12 / <b>4</b> °/s</td><td>14 / <b>7</b> °/s</td><td>23 / <b>11</b> °/s</td></tr>
-        <tr><td>0.8 m/s</td><td>pelvis / head</td><td>21 / <b>5</b> °/s</td><td>27 / <b>10</b> °/s</td><td>36 / <b>15</b> °/s</td></tr>
-        <tr><td>1.2 m/s</td><td>pelvis / head</td><td>27 / <b>8</b> °/s</td><td>36 / <b>13</b> °/s</td><td>47 / <b>22</b> °/s</td></tr>
+        <tr><td>0.5 m/s</td><td>pelvis / head</td><td>15 / <b>4</b> °/s</td><td>19 / <b>6</b> °/s</td><td>27 / <b>11</b> °/s</td></tr>
+        <tr><td>0.8 m/s</td><td>pelvis / head</td><td>18 / <b>7</b> °/s</td><td>26 / <b>10</b> °/s</td><td>35 / <b>15</b> °/s</td></tr>
+        <tr><td>1.2 m/s</td><td>pelvis / head</td><td>19 / <b>4</b> °/s</td><td>32 / <b>11</b> °/s</td><td>42 / <b>16</b> °/s</td></tr>
       </tbody>
     </table></div>
-    <p class="sub" style="margin-top:10px;font-size:.88rem">RMS angular rate of each camera over 6.5 s of walking. Most of the head's remaining motion is a slow yaw swing (8–16 °/s).</p>
+    <p class="sub" style="margin-top:10px;font-size:.88rem">RMS angular rate of each camera over 6.5 s of walking. Most of the head's remaining motion is a slow yaw swing (8–11 °/s).</p>
 
     <div class="stats">
-      <div class="stat"><b>0.45 / 0.79 / 1.24</b><span>m/s walked at 0.5 / 0.8 / 1.2 m/s commands</span></div>
-      <div class="stat"><b>+0.48 / −0.53 rad/s</b><span>turning on the spot at ±0.5 rad/s commands</span></div>
-      <div class="stat"><b>20–25°</b><span>stance-knee bend from 1.2 down to 0.5 m/s</span></div>
+      <div class="stat"><b>0.42 / 0.75 / 1.17</b><span>m/s walked at 0.5 / 0.8 / 1.2 m/s commands</span></div>
+      <div class="stat"><b>+0.38 / −0.52 rad/s</b><span>turning on the spot at ±0.5 rad/s commands</span></div>
+      <div class="stat"><b>23–25°</b><span>stance-knee bend at 0.5–1.2 m/s</span></div>
       <div class="stat"><b>3×</b><span>less camera pitch on the head than on the pelvis at 1.2 m/s</span></div>
     </div>
   </section>
 
-  <p class="note">All results are in simulation (MuJoCo). The training code, reward design and models are private and not on GitHub; please contact the author to discuss them. The planner and the original evaluation are open source in <a href="https://github.com/ohora23/risk-aware-g1-walking">risk-aware-g1-walking</a>.</p>
+  <p class="note">All results are in simulation (MuJoCo). The training code and models are private and not on GitHub; please contact the author to discuss them. The planner and the original evaluation are open source in <a href="https://github.com/ohora23/risk-aware-g1-walking">risk-aware-g1-walking</a>.</p>
 </main>
 </body>
 </html>
