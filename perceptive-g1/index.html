@@ -132,6 +132,23 @@
     </div>
   </section>
 
+  <section>
+    <h2>Newest policy: running, rough ground, obstacles, walking commands</h2>
+    <p class="sub">Results the sections above do not cover. Each video is the first recorded run (seed 0), not a picked one; numbers are from 32 environments per row.</p>
+
+    <h3>Running</h3>
+    <figure class="wide"><video src="media/latest_running.webm" poster="media/latest_running.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>2.0 / 3.0 / 4.0 m/s</b> · no falls from 0.8 to 4.0 m/s (0/32 at every speed); measured speed within 1 % of the command from 1.5 to 4.0 m/s</figcaption></figure>
+
+    <h3>Running on rough ground</h3>
+    <figure class="wide"><video src="media/latest_rough.webm" poster="media/latest_rough.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>1 cm and 2 cm rough tiles</b> · falls 0/32 (1 cm, 3.5 m/s), 1/32 (2 cm, 3.5 m/s), 0/32 (2 cm, 4.0 m/s)</figcaption></figure>
+
+    <h3>Running over obstacles</h3>
+    <figure class="wide"><video src="media/latest_hurdles.webm" poster="media/latest_hurdles.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>14 cm and 20 cm bars</b> · 20 cm bars at 2.75–3.5 m/s: no falls, 90–94 % of bars cleared without touching</figcaption></figure>
+
+    <h3>Sidestep, backward, stop</h3>
+    <figure class="wide"><video src="media/latest_commands.webm" poster="media/latest_commands.jpg" muted playsinline controls preload="metadata"></video><figcaption><b>Walking commands</b> · sidestep ±0.3 m/s → ±0.25, backward 0.3 → 0.26 m/s, turn ±0.5 → ±0.47 rad/s; stops 0/18 falls</figcaption></figure>
+  </section>
+
   <p class="note">All results are in simulation (MuJoCo). The training code and models are private and not on GitHub; please contact the author to discuss them. The planner and the original evaluation are open source in <a href="https://github.com/ohora23/risk-aware-g1-walking">risk-aware-g1-walking</a>.</p>
 </main>
 </body>
