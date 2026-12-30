@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Intent-Driven Gaze Control for Humanoid Locomotion</title>
+<style>
+  :root { --bg:#fff; --card:#fff; --text:#141922; --dim:#5a6372; --border:#cfd6e0; --accent:#2563eb; --accent2:#7c3aed; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e131b; --card:#151c28; --text:#e8edf5; --dim:#9aa4b5; --border:#35404f; --accent:#6aa6ff; --accent2:#a78bfa; } }
+  * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif; } main { max-width:1080px; margin:0 auto; padding:48px 24px; }
+  a { color:var(--accent); text-decoration:none; font-size:.88rem; font-weight:600; } h1 { font-family:"Playfair Display",Georgia,serif; font-size:clamp(1.7rem,4vw,2.4rem); line-height:1.2; margin:14px 0 8px; } p { color:var(--dim); margin:0 0 20px; }
+  .pill { display:inline-block; font-size:.72rem; font-weight:600; color:var(--accent2); border:1px solid currentColor; border-radius:100px; padding:1px 9px; margin-top:16px; }
+  form { display:flex; flex-wrap:wrap; gap:8px; } input, button { font:inherit; padding:9px 13px; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--text); } input { flex:0 1 280px; min-width:0; } button { font-weight:600; color:var(--accent); cursor:pointer; } button:disabled { opacity:.6; } #m { flex-basis:100%; min-height:1.6em; margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <a href="../#projects">← Back to projects</a><br>
+  <span class="pill">Private</span>
+  <h1>Intent-Driven Gaze Control for Humanoid Locomotion</h1>
+  <p>This page is private. Enter the password to open it.</p>
+  <form id="f"><input id="p" type="password" aria-label="Password" placeholder="Password" autocomplete="off" required><button>Open</button><p id="m" role="status"></p></form>
+</main>
+<script>
+// Every file of this page is encrypted (AES-256-GCM, key from the password by PBKDF2-SHA256) and is opened only in this browser. The key is kept for this tab only.
+(() => {
+  const $ = id => document.getElementById(id), SALT = "huKZFHUcsjVoI1Rk1jUs7Q==", ITER = 2000000, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), KEEP = "k-" + SALT;
+  const open_ = async (key, n) => { const r = await fetch(`data/${n}.enc`); if (!r.ok) throw Error("load"); const b = await r.arrayBuffer(); return crypto.subtle.decrypt({name: "AES-GCM", iv: b.slice(0, 12), additionalData: new TextEncoder().encode("intent-gaze/" + n)}, key, b.slice(12)); };
+  const unzip = b => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const url = async (key, spec) => { const [n, type, tail = ""] = spec.split("|"); let b = await open_(key, n); if (type === "text/html") b = await unzip(b); return URL.createObjectURL(new Blob([b], {type})) + tail; };
+  async function show(key) {
+    const html = new TextDecoder().decode(await unzip(await open_(key, "00")));
+    document.open(); document.write(html); document.close();
+    const st = document.createElement("style"); st.textContent = ".lk{position:relative}.lk>button{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer;display:grid;place-items:center}.lk>button span{min-width:64px;height:64px;padding:0 18px;border-radius:32px;background:rgba(12,16,22,.72);color:#fff;font:600 17px/64px Inter,sans-serif;text-align:center}.lk>button:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}"; document.head.append(st);
+    const near = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting) return; near.unobserve(e.target); const x = e.target, a = x.dataset.lkPoster ? "poster" : "src"; try { x[a] = await url(key, x.dataset.lkPoster || x.dataset.lkSrc); } catch { x.dataset.lkFailed = 1; } }), {rootMargin: "1000px"});
+    document.querySelectorAll("[data-lk-poster], img[data-lk-src], iframe[data-lk-src]").forEach(x => near.observe(x));
+    document.querySelectorAll("video[data-lk-src]").forEach(v => {   // a film is fetched when it is asked for
+      const w = document.createElement("div"), b = document.createElement("button"), s = document.createElement("span"); w.className = "lk"; b.type = "button"; b.setAttribute("aria-label", "Play the video"); s.textContent = "▶"; b.append(s); v.controls = false; v.replaceWith(w); w.append(v, b);
+      b.addEventListener("click", async () => { b.disabled = true; s.textContent = "Loading…"; try { v.src = await url(key, v.dataset.lkSrc); v.controls = true; b.remove(); await v.play().catch(() => {}); } catch { b.disabled = false; s.textContent = "Could not load. Try again"; } }); });
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+  const form = $("f"), pw = $("p"), go = form.querySelector("button"), msg = $("m");
+  form.addEventListener("submit", async e => { e.preventDefault(); const text = pw.value.trim().normalize("NFC"); if (!text) return; pw.disabled = go.disabled = true; msg.textContent = "Opening…";
+    try { const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(text), "PBKDF2", false, ["deriveKey"]), key = await crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt: bytes(SALT), iterations: ITER}, base, {name: "AES-GCM", length: 256}, true, ["decrypt"]); const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key)); await open_(key, "00"); try { sessionStorage.setItem(KEEP, btoa(String.fromCharCode(...raw))); } catch {} await show(key); }
+    catch (x) { msg.textContent = x.message === "load" || x instanceof TypeError ? "The page could not be loaded. Try again." : "Wrong password."; pw.disabled = go.disabled = false; pw.select(); } });
+  let kept = null; try { kept = sessionStorage.getItem(KEEP); } catch {}
+  if (kept) crypto.subtle.importKey("raw", bytes(kept), "AES-GCM", false, ["decrypt"]).then(show).catch(() => { try { sessionStorage.removeItem(KEEP); } catch {} }); else pw.focus();
+})();
+</script>
+</body>
+</html>
